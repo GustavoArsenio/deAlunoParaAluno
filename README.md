@@ -25,7 +25,7 @@ Os exercícios estão organizados em diretórios temáticos:
 
 - **Python/** - Exercícios complementares em Python (strings, estruturas de dados)
 
-- **tests/** - Testes automatizados para verificação de privacidade das fixtures
+- **tests/** - Testes automatizados (privacidade das fixtures e regressão C++)
 
 ## Como explorar os exercícios
 
@@ -43,15 +43,18 @@ gcc -o exemplo exercicio.c -lm
 
 **Importante**: Alguns exercícios podem conter erros intencionais ou não corrigidos, código específico de Windows/DOS (como `system("pause")` ou `conio.h`), ou depender de caminhos relativos. A compilação pode exigir adaptações para Linux/macOS.
 
-## Teste de privacidade das fixtures
+## Testes automatizados
 
-O repositório inclui um teste automatizado que verifica se as fixtures em `toUNASP/GHS/Gravar/arquivos/Clientes/` contêm apenas dados sintéticos:
+Os testes Python sob `tests/` cobrem a privacidade das fixtures e um teste de regressão C++. Execute-os com:
 
 ```bash
-python3 -m unittest tests.test_client_fixtures_privacy -v
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests.test_client_fixtures_privacy tests.test_ordenar_valor -v
 ```
 
-**Escopo limitado**: Este teste valida apenas os padrões de dados nas fixtures (ausência de e-mails reais, CPFs sintéticos, marcadores esperados). Ele não testa a funcionalidade dos programas C/C++.
+- **Privacidade das fixtures** (`tests/test_client_fixtures_privacy.py`): verifica se as fixtures em `toUNASP/GHS/Gravar/arquivos/Clientes/` contêm apenas dados sintéticos (ausência de e-mails reais, CPFs não sintéticos, marcadores esperados).
+- **Regressão C++** (`tests/test_ordenar_valor.py`): compila `toUNASP/funcoes/ordenarValor.cpp` com g++ em um diretório temporário e cobre os cenários de busca (palavra encontrada e não encontrada) e entrada vazia/EOF. Os testes C++ pulam somente se g++ não estiver disponível; falhas de compilação são tratadas como erro, não como pulo.
+
+**Escopo limitado**: esses testes validam apenas os padrões das fixtures e o comportamento do binário compilado de `ordenarValor.cpp`. Eles não testam a funcionalidade dos demais programas C/C++ do repositório.
 
 ## Limitações conhecidas
 
@@ -84,6 +87,7 @@ Cada exercício deve ser avaliado e compilado individualmente conforme suas nece
 - `readme.txt`
 - `AGENTS.md`
 - `tests/test_client_fixtures_privacy.py`
+- `tests/test_ordenar_valor.py`
 - `ListaConcaternada/comandosNovos/Aula75.c`
 - `PercorrerMatriz/matriz.c`
 - `toUNASP/funcoes/codigo.h`

@@ -7,7 +7,7 @@ Este repositório é voltado a estudos em C/C++, com exemplos didáticos, utilit
 ## Estrutura observada
 
 - Fontes C/C++ distribuídos por pastas temáticas, incluindo `ListaConcaternada/`, `PercorrerMatriz/`, `toUNASP/funcoes/`, `toUNASP/login/`, `toUNASP/GHS/Gravar/` e `toUNASP/ValidarCPF/`.
-- Arquivos de teste Python sob `tests/`; o arquivo existente é `tests/test_client_fixtures_privacy.py`.
+- Arquivos de teste Python sob `tests/`: `tests/test_client_fixtures_privacy.py` (gate de privacidade das fixtures) e `tests/test_ordenar_valor.py` (teste de regressão C++ que compila `toUNASP/funcoes/ordenarValor.cpp` com g++ em diretório temporário).
 - Fixtures sintéticas em `toUNASP/GHS/Gravar/arquivos/Clientes/`. Não abrir nem reproduzir seu conteúdo durante contribuições comuns.
 - Artefatos binários ou intermediários podem existir, como `toUNASP/test.exe` e `toUNASP/test.o`.
 
@@ -19,21 +19,28 @@ Este repositório é voltado a estudos em C/C++, com exemplos didáticos, utilit
 - O histórico do Git pode conter versões anteriores de dados. Não assumir que apagar um valor no estado atual remove dados de revisões antigas; revisão de privacidade deve considerar o conteúdo versionado antes de publicação.
 - Não sugerir ignorar dados em massa como forma de resolver privacidade ou organização.
 
-## Comandos comprovados pela inspeção
+## Comandos de validação
 
-### Teste de privacidade das fixtures
+### Testes automatizados (unittest)
 
-O teste Python existente usa `unittest` e pode ser executado com:
+Os testes sob `tests/` usam `unittest` e podem ser executados com:
 
 ```bash
-python3 -m unittest tests.test_client_fixtures_privacy
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests.test_client_fixtures_privacy tests.test_ordenar_valor -v
 ```
 
-Esse teste verifica padrões sintéticos em arquivos `.txt` sob o diretório de fixtures, incluindo ausência de e-mails, CPFs não sintéticos e presença de marcadores esperados. Ele foi encontrado no repositório, mas não foi executado durante a criação deste `AGENTS.md`.
+- O teste de privacidade (`tests/test_client_fixtures_privacy.py`) verifica padrões sintéticos em arquivos `.txt` sob o diretório de fixtures, incluindo ausência de e-mails, CPFs não sintéticos e presença de marcadores esperados.
+- O teste de regressão C++ (`tests/test_ordenar_valor.py`) compila `toUNASP/funcoes/ordenarValor.cpp` com g++ em um diretório temporário e cobre os cenários de busca (palavra encontrada e não encontrada) e entrada vazia/EOF. Ele pula somente se g++ não estiver disponível; falha de compilação é erro, não pulo.
+
+Para executar apenas o teste de regressão C++:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests.test_ordenar_valor -v
+```
 
 ### Compilação C/C++
 
-O ambiente inspecionado possui `gcc`, `g++`, `make` e `cmake` disponíveis no PATH. Não há um alvo de compilação único comprovado para todo o repositório. Exemplos individuais podem exigir incluir cabeçalhos locais, bibliotecas específicas ou ajustes de plataforma antes de compilar.
+O ambiente inspecionado possui `gcc`, `g++`, `make` e `cmake` disponíveis no PATH. Não há um alvo de compilação único comprovado para todo o repositório: a compilação geral dos demais exemplos continua fora do escopo dos testes automatizados acima, que cobrem apenas `ordenarValor.cpp`. Exemplos individuais podem exigir incluir cabeçalhos locais, bibliotecas específicas ou ajustes de plataforma antes de compilar.
 
 Não afirmar que a compilação ou os testes passam sem executar esses comandos no ambiente relevante.
 
@@ -51,5 +58,6 @@ Não afirmar que a compilação ou os testes passam sem executar esses comandos 
 - Não ler ou copiar conteúdo de fixtures reais/clientes sem necessidade explícita e segura.
 - Ao modificar código com dados de entrada, usar valores claramente sintéticos.
 - Ao criar testes, evitar depender de rede, instalação de dependências ou execução de binários desconhecidos.
+- Ao alterar `toUNASP/funcoes/ordenarValor.cpp`, executar o teste de regressão com `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests.test_ordenar_valor -v` antes de contribuir.
 - Documentar apenas comandos comprovados pelo estado do repositório ou executados no ambiente de contribuição.
 - Não alegar que testes, compilações ou validações passaram sem evidência de execução.
