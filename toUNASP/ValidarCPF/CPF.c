@@ -1,92 +1,105 @@
-#include <iostream>
-using namespace std;
+#include <stdio.h>
+#include <string.h>
 
-bool validaCPF(const int * const); //protótipo da função que checa o CPF, retorna true ou false
+/*
+ * validaCPF - Verifica se uma string de 11 dígitos representa um CPF válido.
+ *
+ * Algoritmo:
+ *   1. Rejeita nulo, comprimento != 11, não-dígitos e sequências repetidas.
+ *   2. Calcula o primeiro dígito verificador (pesos 10..2 sobre os 9 primeiros).
+ *   3. Calcula o segundo dígito verificador (pesos 11..2 sobre os 10 primeiros).
+ *   4. Compara os dígitos calculados com os dois últimos da string.
+ *
+ * Retorna 1 se válido, 0 se inválido.
+ *
+ * ATENÇÃO: este algoritmo verifica apenas formato e checksum; não confirma
+ * existência real nem titularidade do CPF.
+ */
+int validaCPF(const char *cpf)
+{
+    int i, sum, rest, digit;
+
+    /* Rejeitar ponteiro nulo ou comprimento errado. */
+    if (cpf == NULL || strlen(cpf) != 11) {
+        return 0;
+    }
+
+    /* Verificar se todos os caracteres são dígitos ASCII. */
+    for (i = 0; i < 11; i++) {
+        if (cpf[i] < '0' || cpf[i] > '9') {
+            return 0;
+        }
+    }
+
+    /* Rejeitar sequências de 11 dígitos iguais (ex.: 000...0, 111...1). */
+    {
+        int all_same = 1;
+        for (i = 1; i < 11; i++) {
+            if (cpf[i] != cpf[0]) {
+                all_same = 0;
+                break;
+            }
+        }
+        if (all_same) {
+            return 0;
+        }
+    }
+
+    /* Primeiro dígito verificador: pesos 10, 9, ..., 2 sobre cpf[0..8]. */
+    sum = 0;
+    for (i = 0; i < 9; i++) {
+        sum += (cpf[i] - '0') * (10 - i);
+    }
+    rest = sum % 11;
+    digit = (rest < 2) ? 0 : 11 - rest;
+    if (digit != (cpf[9] - '0')) {
+        return 0;
+    }
+
+    /* Segundo dígito verificador: pesos 11, 10, ..., 2 sobre cpf[0..9]. */
+    sum = 0;
+    for (i = 0; i < 10; i++) {
+        sum += (cpf[i] - '0') * (11 - i);
+    }
+    rest = sum % 11;
+    digit = (rest < 2) ? 0 : 11 - rest;
+    if (digit != (cpf[10] - '0')) {
+        return 0;
+    }
+
+    return 1;
+}
 
 int main(void)
 {
-    int cpf[11];
-    char input[12];
+    char input[64];
+    size_t len;
 
-    cout << "Digite o número do CPF sem pontos, espaços ou traços:" << endl;
-    cin.getline(input, 12, '\n');
+    printf("Digite o CPF (11 digitos, sem pontos ou tracos): ");
 
-    for(char i = 0; i < 11; i++)
-    {
-        cpf[i] = static_cast<int>(input[i] - 48); //Convertendo char para valor absoluto segundo tabela ASCII e passando para array de inteiros//
-
-        if(cpf[i] < 0 || cpf[i] > 9){ //Validando a entrada de dados
-            cout << "ENTRADA INVÁLIDA" << endl;
-            return 1;}
+    if (!fgets(input, sizeof(input), stdin)) {
+        printf("Erro na leitura da entrada.\n");
+        return 1;
     }
 
-    cout << "\nO CPF digitado foi: " << endl;
-    for(char i = 0; i < 11; i++)
-    {
-        cout << cpf[i];
-        if(i == 2 || i == 5)
-            cout << ".";
-        if(i == 8)
-            cout << "-";
+    /* Remover a newline final, se presente. */
+    len = strlen(input);
+    if (len > 0 && input[len - 1] == '\n') {
+        input[len - 1] = '\0';
+        len--;
     }
 
-    cout << "\n\n";
+    /* Rejeitar linhas longas (maior que 63 caracteres já foi truncado pelo fgets). */
+    if (len >= sizeof(input) - 1) {
+        printf("Entrada muito longa.\n");
+        return 1;
+    }
 
-    if(validaCPF(cpf) == true)
-        cout << "O CPF digitado É válido" << endl;
+    if (!validaCPF(input)) {
+        printf("CPF invalido.\n");
+        return 1;
+    }
 
-    else
-        cout << "O CPF digitado NÃO É VÁLIDO" << endl;
-
+    printf("Formato e checksum validos.\n");
     return 0;
-}
-
-inline bool validaCPF(const int * const cpf)
-{
-    int digito1,
-        digito2,
-        temp = 0;
-
-    /*Obtendo o primeiro digito verificador:
-
-    Os 9 primeiros algarismos são multiplicados pela sequência 10, 9, 8, 7, 6, 5, 4, 3, 2
-    (o primeiro por 10, o segundo por 9, e assim por diante);
-    Em seguida, calcula-se o resto “r1″ da divisão da soma dos resultados das multiplicações por 11,
-    e se o resto for zero ou 1, digito é zero, caso contrário digito = (11-r1) */
-
-    for(char i = 0; i < 9; i++)
-        temp += (cpf[i] * (10 - i));
-
-    temp %= 11;
-
-    if(temp < 2)
-        digito1 = 0;
-    else
-        digito1 = 11 - temp;
-
-    /*Obtendo o segundo digito verificador:
-
-    O dígito2 é calculado pela mesma regra, porém inclui-se o primeiro digito verificador ao final
-    da sequencia. Os 10 primeiros algarismos são multiplicados pela sequencia 11, 10, 9, ... etc...
-    (o primeiro por 11, o segundo por 10, e assim por diante);
-    procedendo da mesma maneira do primeiro digito*/
-
-    temp = 0;
-    for(char i = 0; i < 10; i++)
-        temp += (cpf[i] * (11 - i));
-
-    temp %= 11;
-
-    if(temp < 2)
-        digito2 = 0;
-    else
-        digito2 = 11 - temp;
-
-    /* Se os digitos verificadores obtidos forem iguais aos informados pelo usuário,
-       então o CPF é válido */
-
-    if(digito1 == cpf[9] && digito2 == cpf[10])
-        return true;
-    else
-        return false;
 }
