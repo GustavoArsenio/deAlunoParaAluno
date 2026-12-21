@@ -76,10 +76,15 @@ As fixtures atuais em `toUNASP/GHS/Gravar/arquivos/Clientes/` são sintéticas e
 
 Este repositório não possui:
 - Gerenciador global de dependências (npm, pip, etc.)
-- Configuração de CI/CD
 - Scripts de build unificados
 
 Cada exercício deve ser avaliado e compilado individualmente conforme suas necessidades.
+
+### Workflow mínimo de CI
+
+O arquivo `.github/workflows/tests.yml` configura um workflow mínimo de GitHub Actions que roda nos eventos `push` e `pull_request`. Ele usa Python 3.10, exige a presença do `g++` (falha imediatamente se indisponível) e executa somente os dois gates documentados: o teste de privacidade das fixtures (`tests.test_client_fixtures_privacy`) e o teste de regressão C++ (`tests.test_ordenar_valor`).
+
+O workflow foi adicionado localmente ao repositório, mas ainda não há resultado de execução remota confirmado. Não se deve alegar que os gates passaram no CI sem evidência de uma execução real.
 
 ---
 
