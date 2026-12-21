@@ -45,16 +45,17 @@ gcc -o exemplo exercicio.c -lm
 
 ## Testes automatizados
 
-Os testes Python sob `tests/` cobrem a privacidade das fixtures e um teste de regressão C++. Execute-os com:
+Os testes Python sob `tests/` cobrem a privacidade das fixtures, uma regressão C++ e o validador de CPF em C99. Execute a suíte completa com:
 
 ```bash
-PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests.test_client_fixtures_privacy tests.test_ordenar_valor -v
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v
 ```
 
 - **Privacidade das fixtures** (`tests/test_client_fixtures_privacy.py`): verifica se as fixtures em `toUNASP/GHS/Gravar/arquivos/Clientes/` contêm apenas dados sintéticos (ausência de e-mails reais, CPFs não sintéticos, marcadores esperados).
 - **Regressão C++** (`tests/test_ordenar_valor.py`): compila `toUNASP/funcoes/ordenarValor.cpp` com g++ em um diretório temporário e cobre os cenários de busca (palavra encontrada e não encontrada) e entrada vazia/EOF. Os testes C++ pulam somente se g++ não estiver disponível; falhas de compilação são tratadas como erro, não como pulo.
+- **Validador de CPF** (`tests/test_validar_cpf.py`): compila `toUNASP/ValidarCPF/CPF.c` em C99 com `gcc -Wall -Wextra -Werror` e testa entrada sintética válida, checksum inválido, sequência repetida, comprimentos incorretos, caracteres não numéricos, buffer truncado e EOF. O teste pula somente se gcc não estiver disponível; falha de compilação é erro.
 
-**Escopo limitado**: esses testes validam apenas os padrões das fixtures e o comportamento do binário compilado de `ordenarValor.cpp`. Eles não testam a funcionalidade dos demais programas C/C++ do repositório.
+**Escopo limitado**: esses testes validam os padrões das fixtures e o comportamento dos binários compilados de `ordenarValor.cpp` e `ValidarCPF/CPF.c`. Eles não testam a funcionalidade dos demais programas C/C++ do repositório.
 
 ## Limitações conhecidas
 
@@ -82,7 +83,7 @@ Cada exercício deve ser avaliado e compilado individualmente conforme suas nece
 
 ### Workflow mínimo de CI
 
-O arquivo `.github/workflows/tests.yml` configura um workflow mínimo de GitHub Actions que roda nos eventos `push` e `pull_request`. Ele usa Python 3.10, exige a presença do `g++` (falha imediatamente se indisponível) e executa somente os dois gates documentados: o teste de privacidade das fixtures (`tests.test_client_fixtures_privacy`) e o teste de regressão C++ (`tests.test_ordenar_valor`).
+O arquivo `.github/workflows/tests.yml` configura um workflow mínimo de GitHub Actions que roda nos eventos `push` e `pull_request`. Ele usa Python 3.10, exige `g++` e executa toda a suíte `unittest`, incluindo os testes de privacidade, regressão C++ e CPF. O runner Ubuntu também precisa de `gcc`; se um compilador estiver ausente, o teste correspondente falha em vez de ser ignorado.
 
 O workflow foi adicionado localmente ao repositório, mas ainda não há resultado de execução remota confirmado. Não se deve alegar que os gates passaram no CI sem evidência de uma execução real.
 
