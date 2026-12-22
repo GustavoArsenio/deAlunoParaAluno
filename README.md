@@ -27,6 +27,10 @@ Os exercícios estão organizados em diretórios temáticos:
 
 - **tests/** - Testes automatizados (privacidade das fixtures e regressão C++)
 
+## Artefatos gerados
+
+Os artefatos de build (`.exe`, `.o`, `.gch` e `gmon.out`) não são rastreados no estado atual deste branch e estão cobertos pelo `.gitignore` na raiz do repositório. Isso não implica que o histórico seja limpo; revisões anteriores podem conter esses arquivos. Arquivos binários presentes no disco local podem ter sido gerados em outro ambiente e não devem ser tratados como código-fonte canônico nem executados sem necessidade.
+
 ## Como explorar os exercícios
 
 Não há um sistema de build global. Cada exercício é independente e pode exigir pré-requisitos específicos:
@@ -51,11 +55,11 @@ Os testes Python sob `tests/` cobrem a privacidade das fixtures, uma regressão 
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v
 ```
 
-- **Privacidade das fixtures** (`tests/test_client_fixtures_privacy.py`): verifica se as fixtures em `toUNASP/GHS/Gravar/arquivos/Clientes/` contêm apenas dados sintéticos (ausência de e-mails reais, CPFs não sintéticos, marcadores esperados).
+- **Privacidade das fixtures** (`tests/test_client_fixtures_privacy.py`): verifica padrões e marcadores definidos em arquivos `.txt` sob o diretório de fixtures (ausência de e-mails, CPFs não sintéticos, presença de marcadores esperados). O teste valida os padrões especificados; ele não prova a ausência geral de todos os dados pessoais possíveis.
 - **Regressão C++** (`tests/test_ordenar_valor.py`): compila `toUNASP/funcoes/ordenarValor.cpp` com g++ em um diretório temporário e cobre os cenários de busca (palavra encontrada e não encontrada) e entrada vazia/EOF. Os testes C++ pulam somente se g++ não estiver disponível; falhas de compilação são tratadas como erro, não como pulo.
 - **Validador de CPF** (`tests/test_validar_cpf.py`): compila `toUNASP/ValidarCPF/CPF.c` em C99 com `gcc -Wall -Wextra -Werror` e testa entrada sintética válida, checksum inválido, sequência repetida, comprimentos incorretos, caracteres não numéricos, buffer truncado e EOF. O teste pula somente se gcc não estiver disponível; falha de compilação é erro.
 
-**Escopo limitado**: esses testes validam os padrões das fixtures e o comportamento dos binários compilados de `ordenarValor.cpp` e `ValidarCPF/CPF.c`. Eles não testam a funcionalidade dos demais programas C/C++ do repositório.
+**Escopo limitado**: esses testes compilam os dois fontes testados em diretórios temporários e validam seu comportamento. Isso não estabelece que todos os exemplos didáticos do repositório compilam ou funcionam corretamente.
 
 ## Limitações conhecidas
 
@@ -63,11 +67,14 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v
 - **Dependências de plataforma**: Código com chamadas específicas de Windows/DOS pode falhar em outros sistemas operacionais
 - **Erros conhecidos**: Alguns exemplos podem conter problemas de sintaxe, boas práticas ou lógica que não foram corrigidos intencionalmente para preservar o contexto didático
 - **Sem build global**: Não há um alvo único de compilação; cada exercício deve ser tratado individualmente
-- **Artefatos binários**: Arquivos `.exe` e `.o` presentes no repositório podem ter sido gerados em outro ambiente e não devem ser tratados como código-fonte canônico
+
+## Arquivo RAR preservado
+
+O repositório contém um arquivo RAR que foi preservado sem inspeção do seu conteúdo. Não se afirma que ele contém código-fonte nem que é seguro para execução ou extração.
 
 ## Privacidade e fixtures
 
-As fixtures atuais em `toUNASP/GHS/Gravar/arquivos/Clientes/` são sintéticas e foram verificadas pelo teste de privacidade. No entanto:
+O teste de privacidade verifica padrões e marcadores definidos e passou na suíte local de 24/24. Ele não prova a ausência geral de todos os tipos de dados pessoais nas fixtures atuais ou históricas. No entanto:
 
 - **Não copie valores das fixtures** para documentação, issues ou outros locais
 - O histórico do Git pode conter revisões anteriores com dados diferentes; conteúdo atual limpo não garante limpeza do histórico
@@ -85,7 +92,7 @@ Cada exercício deve ser avaliado e compilado individualmente conforme suas nece
 
 O arquivo `.github/workflows/tests.yml` configura um workflow mínimo de GitHub Actions que roda nos eventos `push` e `pull_request`. Ele usa Python 3.10, exige `g++` e executa toda a suíte `unittest`, incluindo os testes de privacidade, regressão C++ e CPF. O runner Ubuntu também precisa de `gcc`; se um compilador estiver ausente, o teste correspondente falha em vez de ser ignorado.
 
-O workflow foi adicionado localmente ao repositório, mas ainda não há resultado de execução remota confirmado. Não se deve alegar que os gates passaram no CI sem evidência de uma execução real.
+A execução 50803115290 do workflow bem-sucedida correspondeu ao commit anterior (81bfc17). Para o commit atual de limpeza (b17db87), não há resultado de execução confirmado no GitHub. Não se deve alegar que os gates passaram no CI atual sem evidência de uma execução real para este commit.
 
 ---
 
