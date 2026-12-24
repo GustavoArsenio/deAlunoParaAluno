@@ -73,27 +73,47 @@ int validaCPF(const char *cpf)
 int main(void)
 {
     char input[64];
-    size_t len;
+    int ch;
+    size_t byte_count = 0;
 
     printf("Digite o CPF (11 digitos, sem pontos ou tracos): ");
 
-    if (!fgets(input, sizeof(input), stdin)) {
-        printf("Erro na leitura da entrada.\n");
-        return 1;
+    /* Read bytes one at a time to count actual input length including
+       embedded NULs.  fgets + strlen cannot distinguish a C-inserted NUL
+       terminator from a NUL byte that came from the user's input. */
+    for (;;) {
+        ch = getchar();
+        if (ch == EOF) {
+            /* If nothing was read at all, treat as read error / empty. */
+            if (byte_count == 0) {
+                printf("Erro na leitura da entrada.\n");
+                return 1;
+            }
+            break;
+        }
+        if (ch == '\n') {
+            /* End of line — stop reading this record. */
+            break;
+        }
+        if (ch == '\0') {
+            printf("CPF invalido.\n");
+            return 1;
+        }
+        if (byte_count >= sizeof(input) - 1) {
+            printf("Entrada muito longa.\n");
+            return 1;
+        }
+        input[byte_count++] = (char)ch;
     }
 
-    /* Remover a newline final, se presente. */
-    len = strlen(input);
-    if (len > 0 && input[len - 1] == '\n') {
-        input[len - 1] = '\0';
-        len--;
-    }
-
-    /* Rejeitar linhas longas (maior que 63 caracteres já foi truncado pelo fgets). */
-    if (len >= sizeof(input) - 1) {
+    /* Reject a line that filled the buffer's data capacity. */
+    if (byte_count >= sizeof(input) - 1) {
         printf("Entrada muito longa.\n");
         return 1;
     }
+
+    /* NUL-terminate for validaCPF. */
+    input[byte_count] = '\0';
 
     if (!validaCPF(input)) {
         printf("CPF invalido.\n");

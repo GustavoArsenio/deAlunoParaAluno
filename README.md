@@ -57,7 +57,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v
 
 - **Privacidade das fixtures** (`tests/test_client_fixtures_privacy.py`): verifica padrões e marcadores definidos em arquivos `.txt` sob o diretório de fixtures (ausência de e-mails, CPFs não sintéticos, presença de marcadores esperados). O teste valida os padrões especificados; ele não prova a ausência geral de todos os dados pessoais possíveis.
 - **Regressão C++** (`tests/test_ordenar_valor.py`): compila `toUNASP/funcoes/ordenarValor.cpp` com g++ em um diretório temporário e cobre os cenários de busca (palavra encontrada e não encontrada) e entrada vazia/EOF. Os testes C++ pulam somente se g++ não estiver disponível; falhas de compilação são tratadas como erro, não como pulo.
-- **Validador de CPF** (`tests/test_validar_cpf.py`): compila `toUNASP/ValidarCPF/CPF.c` em C99 com `gcc -Wall -Wextra -Werror` e testa entrada sintética válida, checksum inválido, sequência repetida, comprimentos incorretos, caracteres não numéricos, buffer truncado e EOF. O teste pula somente se gcc não estiver disponível; falha de compilação é erro.
+- **Validador de CPF** (`tests/test_validar_cpf.py`): compila `toUNASP/ValidarCPF/CPF.c` em C99 com `gcc -Wall -Wextra -Werror` e testa entrada sintética válida, vetor independente de checksum, checksum inválido, sequência repetida, comprimentos incorretos, caracteres não numéricos, NUL embutido, buffer truncado e EOF. O teste pula somente se gcc não estiver disponível; falha de compilação é erro.
 
 **Escopo limitado**: esses testes compilam os dois fontes testados em diretórios temporários e validam seu comportamento. Isso não estabelece que todos os exemplos didáticos do repositório compilam ou funcionam corretamente.
 
@@ -74,7 +74,7 @@ O repositório contém um arquivo RAR que foi preservado sem inspeção do seu c
 
 ## Privacidade e fixtures
 
-O teste de privacidade verifica padrões e marcadores definidos e passou na suíte local de 24/24. Ele não prova a ausência geral de todos os tipos de dados pessoais nas fixtures atuais ou históricas. No entanto:
+O teste de privacidade verifica padrões e marcadores definidos e passou na suíte local de 26/26. Ele não prova a ausência geral de todos os tipos de dados pessoais nas fixtures atuais ou históricas. No entanto:
 
 - **Não copie valores das fixtures** para documentação, issues ou outros locais
 - O histórico do Git pode conter revisões anteriores com dados diferentes; conteúdo atual limpo não garante limpeza do histórico

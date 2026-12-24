@@ -38,7 +38,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v
 
 - O teste de privacidade (`tests/test_client_fixtures_privacy.py`) verifica padrões e marcadores definidos em arquivos `.txt` sob o diretório de fixtures (ausência de e-mails, CPFs não sintéticos, presença de marcadores esperados). O teste valida os padrões especificados; ele não prova a ausência geral de todos os dados pessoais possíveis.
 - O teste de regressão C++ (`tests/test_ordenar_valor.py`) compila `toUNASP/funcoes/ordenarValor.cpp` com g++ em um diretório temporário e cobre os cenários de busca (palavra encontrada e não encontrada) e entrada vazia/EOF. Ele pula somente se g++ não estiver disponível; falha de compilação é erro, não pulo.
-- O teste do CPF (`tests/test_validar_cpf.py`) compila `toUNASP/ValidarCPF/CPF.c` como C99 com `gcc -Wall -Wextra -Werror` em diretório temporário e cobre CPF sintético válido, checksum inválido, sequência repetida, comprimentos inválidos, caracteres não numéricos, truncamento de entrada longa e EOF. Ele pula somente se gcc não estiver disponível; falha de compilação é erro, não pulo.
+- O teste do CPF (`tests/test_validar_cpf.py`) compila `toUNASP/ValidarCPF/CPF.c` como C99 com `gcc -Wall -Wextra -Werror` em diretório temporário e cobre entrada sintética válida, vetor independente de checksum, checksum inválido, sequência repetida, comprimentos inválidos, caracteres não numéricos, NUL embutido, truncamento de entrada longa e EOF. Ele pula somente se gcc não estiver disponível; falha de compilação é erro, não pulo.
 
 Para executar apenas o teste de regressão C++:
 

@@ -3,7 +3,7 @@
 Compiles the C source with gcc (-std=c99 -Wall -Wextra -Werror) into a
 temporary directory and exercises the CLI binary for: valid synthetic CPF,
 invalid checksum, repeated digits, short input, long input, non-digit input,
-and EOF.  Skips the entire class when gcc is unavailable.
+EOF, and embedded NUL byte.  Skips the entire class when gcc is unavailable.
 """
 
 import os
@@ -107,13 +107,12 @@ class ValidarCPFTest(unittest.TestCase):
     # Internal helper
     # ------------------------------------------------------------------
 
-    def _run(self, stdin_text: str) -> subprocess.CompletedProcess:
-        """Run the compiled binary with *stdin_text* piped to stdin."""
+    def _run(self, stdin_bytes: bytes) -> subprocess.CompletedProcess:
+        """Run the compiled binary with *stdin_bytes* piped to stdin."""
         return subprocess.run(
             [self.binary],
-            input=stdin_text,
+            input=stdin_bytes,
             capture_output=True,
-            text=True,
             timeout=10,
         )
 
@@ -124,55 +123,68 @@ class ValidarCPFTest(unittest.TestCase):
     def test_valid_cpf(self):
         """A synthetically generated valid CPF should return exit code 0."""
         cpf = _generate_valid_cpf("123456789")
-        proc = self._run(cpf + "\n")
+        proc = self._run(cpf.encode() + b"\n")
         self.assertEqual(proc.returncode, 0)
-        self.assertIn("Formato e checksum validos.", proc.stdout)
+        self.assertIn(b"Formato e checksum validos.", proc.stdout)
+
+    def test_known_synthetic_checksum_vector(self):
+        """A fixed synthetic vector anchors the checksum independently of the helper."""
+        proc = self._run(b"86420975310\n")
+        self.assertEqual(proc.returncode, 0)
 
     def test_invalid_checksum(self):
         """A CPF with wrong check digits should return exit code 1."""
         # Take a valid CPF and change the last digit
         cpf = _generate_valid_cpf("987654321")
         broken = cpf[:10] + str((int(cpf[10]) + 1) % 10)
-        proc = self._run(broken + "\n")
+        proc = self._run(broken.encode() + b"\n")
         self.assertEqual(proc.returncode, 1)
 
     def test_repeated_digits(self):
         """An 11-digit repeated sequence should be rejected."""
-        proc = self._run("11111111111\n")
+        proc = self._run(b"11111111111\n")
         self.assertEqual(proc.returncode, 1)
 
     def test_short_input(self):
         """Fewer than 11 digits should be rejected."""
-        proc = self._run("1234567890\n")
+        proc = self._run(b"1234567890\n")
         self.assertEqual(proc.returncode, 1)
 
     def test_long_input(self):
         """More than 11 digits should be rejected."""
-        proc = self._run("1234567890123\n")
+        proc = self._run(b"1234567890123\n")
         self.assertEqual(proc.returncode, 1)
 
     def test_very_long_input_buffer_truncation(self):
-        """Input far exceeding the 64-byte fgets buffer must be rejected (exit 1).
-
-        This exercises the truncation-detection path: fgets reads only 63 chars
-        plus null, so len >= sizeof(input)-1 triggers "Entrada muito longa."
-        """
-        # Generate a clearly long synthetic string (5000 digits + newline)
-        long_input = "9" * 5000 + "\n"
+        """Input far exceeding the 64-byte buffer must be rejected (exit 1)."""
+        long_input = b"9" * 5000 + b"\n"
         proc = self._run(long_input)
         self.assertEqual(proc.returncode, 1,
                          f"Expected exit 1 for very long input, got {proc.returncode}")
 
     def test_non_digit_input(self):
         """Non-digit characters should be rejected."""
-        proc = self._run("12345abcde0\n")
+        proc = self._run(b"12345abcde0\n")
         self.assertEqual(proc.returncode, 1)
 
     def test_eof(self):
         """Empty input (immediate EOF) must be rejected with exit code 1."""
-        proc = self._run("")
-        # Empty input triggers fgets failure — must be rejected.
+        proc = self._run(b"")
         self.assertEqual(proc.returncode, 1)
+
+    def test_embedded_nul_rejected(self):
+        """A valid CPF prefix followed by an embedded NUL and extra bytes must be rejected.
+
+        This exercises the fix for the fgets/strlen vulnerability where a NUL
+        byte from user input would cause strlen to stop early, making the CLI
+        accept an 11-byte-looking string that actually contained more data.
+        """
+        cpf = _generate_valid_cpf("123456789")
+        # Build: valid CPF + NUL byte + extra garbage bytes + newline
+        payload = cpf.encode() + b"\x00" + b"EXTRA" + b"\n"
+        proc = self._run(payload)
+        self.assertEqual(proc.returncode, 1,
+                         f"Expected exit 1 for embedded NUL input, got {proc.returncode}")
 
 
 if __name__ == "__main__":
