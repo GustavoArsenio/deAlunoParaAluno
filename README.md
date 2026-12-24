@@ -1,14 +1,14 @@
 # deAlunoParaAluno
 
-Portfólio de estudos em C/C++ com exercícios didáticos organizados por diretórios temáticos.
+Portfólio de estudos em C/C++ e Python com exemplos independentes organizados por diretórios temáticos. O foco é registrar o aprendizado; este repositório não é um produto executável nem uma biblioteca única. Os diretórios atuais refletem os temas e trabalhos de origem, por isso os exemplos permanecem em suas árvores próprias em vez de serem reunidos sob `src/`.
 
 ## Propósito
 
-Este repositório contém exemplos de código C/C++ para fins educacionais, abrangendo desde conceitos básicos até estruturas de dados e validações. O objetivo é documentar o processo de aprendizado, não fornecer um produto executável ou biblioteca pronta para uso.
+Este repositório contém exemplos de código C/C++ para fins educacionais, além de exercícios complementares em Python, abrangendo conceitos básicos, estruturas de dados e validações. O objetivo é documentar o processo de aprendizado, não fornecer um produto executável ou biblioteca pronta para uso.
 
-## Estrutura do repositório
+## Mapa de navegação
 
-Os exercícios estão organizados em diretórios temáticos:
+Comece pelo tema e escolha um fonte individual. Não há um ponto de entrada global nem um build que reúna os exercícios.
 
 - **ListaConcaternada/** - Exercícios sobre listas concatenadas e manipulação de ponteiros
   - `comandosNovos/` - Exemplos com macros e funções básicas
@@ -25,13 +25,23 @@ Os exercícios estão organizados em diretórios temáticos:
 
 - **Python/** - Exercícios complementares em Python (strings, estruturas de dados)
 
-- **tests/** - Testes automatizados (privacidade das fixtures e regressão C++)
+- **tests/** - Testes automatizados para dois fontes e uma verificação delimitada das fixtures
+
+### Alvos cobertos por testes
+
+| Alvo | Teste | O que o teste cobre |
+| --- | --- | --- |
+| `toUNASP/funcoes/ordenarValor.cpp` | `tests/test_ordenar_valor.py` | Compila com g++ e cobre busca de palavras e entrada vazia/EOF. |
+| `toUNASP/ValidarCPF/CPF.c` | `tests/test_validar_cpf.py` | Compila como C99 com `gcc -Wall -Wextra -Werror` e cobre entradas sintéticas válidas e inválidas. |
+| Dados sob `toUNASP/GHS/Gravar/arquivos/Clientes/` | `tests/test_client_fixtures_privacy.py` | Verifica padrões definidos de privacidade e marcadores sintéticos; não é um teste de compilação. |
+
+Esses são os entry points com gates automatizados. Os demais exemplos, inclusive os fontes em `ListaConcaternada/`, `PercorrerMatriz/`, `toUNASP/login/`, `toUNASP/GHS/Gravar/`, `toUNASP/txt/` e `Python/`, não são validados pela suíte.
 
 ## Artefatos gerados
 
 Os artefatos de build (`.exe`, `.o`, `.gch` e `gmon.out`) não são rastreados no estado atual deste branch e estão cobertos pelo `.gitignore` na raiz do repositório. Isso não implica que o histórico seja limpo; revisões anteriores podem conter esses arquivos. Arquivos binários presentes no disco local podem ter sido gerados em outro ambiente e não devem ser tratados como código-fonte canônico nem executados sem necessidade.
 
-## Como explorar os exercícios
+## Compilação e execução individual
 
 Não há um sistema de build global. Cada exercício é independente e pode exigir pré-requisitos específicos:
 
@@ -47,19 +57,29 @@ gcc -o exemplo exercicio.c -lm
 
 **Importante**: Alguns exercícios podem conter erros intencionais ou não corrigidos, código específico de Windows/DOS (como `system("pause")` ou `conio.h`), ou depender de caminhos relativos. A compilação pode exigir adaptações para Linux/macOS.
 
+Os diretórios `toUNASP/login/v1/`, `toUNASP/login/v2/` e `toUNASP/login/v3/`, `toUNASP/funcoes/`, `toUNASP/txt/` e `toUNASP/GHS/Gravar/` têm exemplos que usam arquivos ou caminhos relativos. Execute cada programa a partir do diretório esperado pelo próprio exemplo; mudar a pasta de trabalho pode alterar onde ele procura ou grava arquivos. Em `GHS/Gravar/`, há também caminhos no estilo Windows e dependências de plataforma, então a suíte atual não demonstra que esse programa executa em Linux.
+
 ## Testes automatizados
 
-Os testes Python sob `tests/` cobrem a privacidade das fixtures, uma regressão C++ e o validador de CPF em C99. Execute a suíte completa com:
+Os testes Python sob `tests/` exercitam os dois fontes listados acima e aplicam verificações específicas à árvore de fixtures. Execute a suíte completa com:
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v
+```
+
+Para rodar um teste isolado, use o padrão de descoberta por arquivo:
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'test_ordenar_valor.py' -v
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'test_validar_cpf.py' -v
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'test_client_fixtures_privacy.py' -v
 ```
 
 - **Privacidade das fixtures** (`tests/test_client_fixtures_privacy.py`): verifica padrões e marcadores definidos em arquivos `.txt` sob o diretório de fixtures (ausência de e-mails, CPFs não sintéticos, presença de marcadores esperados). O teste valida os padrões especificados; ele não prova a ausência geral de todos os dados pessoais possíveis.
 - **Regressão C++** (`tests/test_ordenar_valor.py`): compila `toUNASP/funcoes/ordenarValor.cpp` com g++ em um diretório temporário e cobre os cenários de busca (palavra encontrada e não encontrada) e entrada vazia/EOF. Os testes C++ pulam somente se g++ não estiver disponível; falhas de compilação são tratadas como erro, não como pulo.
 - **Validador de CPF** (`tests/test_validar_cpf.py`): compila `toUNASP/ValidarCPF/CPF.c` em C99 com `gcc -Wall -Wextra -Werror` e testa entrada sintética válida, vetor independente de checksum, checksum inválido, sequência repetida, comprimentos incorretos, caracteres não numéricos, NUL embutido, buffer truncado e EOF. O teste pula somente se gcc não estiver disponível; falha de compilação é erro.
 
-**Escopo limitado**: esses testes compilam os dois fontes testados em diretórios temporários e validam seu comportamento. Isso não estabelece que todos os exemplos didáticos do repositório compilam ou funcionam corretamente.
+**Escopo limitado**: os testes de C/C++ compilam somente os dois fontes listados em diretórios temporários. A verificação de privacidade cobre somente os padrões definidos no teste. A suíte não estabelece que todos os exemplos didáticos compilam, funcionam ou estão livres de outros problemas.
 
 ## Limitações conhecidas
 
