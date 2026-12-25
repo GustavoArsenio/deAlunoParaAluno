@@ -112,7 +112,7 @@ Cada exercício deve ser avaliado e compilado individualmente conforme suas nece
 
 O arquivo `.github/workflows/tests.yml` configura um workflow mínimo de GitHub Actions que roda nos eventos `push` e `pull_request`. Ele usa Python 3.10, exige `g++` e executa toda a suíte `unittest`, incluindo os testes de privacidade, regressão C++ e CPF. O runner Ubuntu também precisa de `gcc`; se um compilador estiver ausente, o teste correspondente falha em vez de ser ignorado.
 
-O run 51073188600 do workflow concluiu com sucesso no HEAD `9aaa5a2`, incluindo o job `unittest` com Python 3.10, verificação de `g++`/`gcc` e execução da suíte descrita acima. Essa evidência se limita ao workflow e aos arquivos cobertos por ele; não comprova compilação dos demais exemplos nem saneamento do histórico.
+O run 51623219094 do workflow concluiu com sucesso no HEAD `17fba5c9750a99c12f99faf544261077e3d5b5ce`, incluindo o job `unittest` com Python 3.10, verificação de `g++`/`gcc` e execução da suíte descrita acima. Essa evidência se limita ao workflow e aos arquivos cobertos por ele; não comprova compilação dos demais exemplos nem saneamento do histórico.
 
 ---
 
